@@ -30,6 +30,7 @@ import { MARKER_MODE } from '../core/enums'
 import { walkerIcon, eventIcon } from '../map/icons'
 import { createCamera } from '../map/camera'
 import { createTravelTracker } from '../map/traveled'
+import { createRouteLines } from '../map/routeLines'
 import { syncArrows, clearArrows, arrowStepFor } from '../map/arrows'
 import { buildSituationLayers } from '../map/situation'
 
@@ -213,22 +214,23 @@ onMounted(() => {
 
   // 战场态势层先于路线加入，使路线绘制在其上
   situation = buildSituationLayers(map)
+  const routeLine = createRouteLines(map)
 
   // 四路军的路线图层：ghost 幽灵线（未走）/ casing 白衬底 / traveled 主线 / flow 流动虚线
   for (const army of ARMIES) {
     const route = preparedRoutes[army.key]
     const group = L.layerGroup()
-    const ghost = L.polyline(
+    const ghost = routeLine(
       route.pts.map((p) => [p.lat, p.lng]),
       { color: army.color, weight: 2.5, opacity: 0.5, dashArray: '3 8', smoothFactor: 0.2, interactive: false },
     )
-    const casing = L.polyline([], {
+    const casing = routeLine([], {
       color: '#ffffff', weight: 9, opacity: 0.9, lineJoin: 'round', lineCap: 'round', smoothFactor: 0.2, interactive: false,
     })
-    const traveled = L.polyline([], {
+    const traveled = routeLine([], {
       color: army.color, weight: 5.5, opacity: 1, lineJoin: 'round', lineCap: 'round', smoothFactor: 0.2, interactive: false,
     })
-    const flow = L.polyline([], {
+    const flow = routeLine([], {
       color: '#ffffff', weight: 2.2, opacity: 0.9, dashArray: '1.5 12', lineCap: 'round', className: 'route-flow', smoothFactor: 0.2, interactive: false,
     })
     // 出发地起点标记

@@ -74,6 +74,7 @@ components ─▶ composables ─▶ mock（数据）─┐
 | `map/icons.js` | 五类点标记 SVG 工厂（几何常量 `EV_SHAPES`/`WALKER_ICON` 在 `core/constants/icons.js`） |
 | `map/camera.js` | 跟随镜头状态机（`createCamera`：飞行互斥 + EMA 跟拍 + 恢复收拢） |
 | `map/traveled.js` | 已走折线增量维护（`createTravelTracker`，热路径性能关键） |
+| `map/routeLines.js` / `map/routeProjection.js` | 实时路线投影：数据重绘沿用 renderer 的坐标参考，视图重置沿用 Leaflet 原生投影 |
 | `map/arrows.js` | 方向箭头增量布设（`syncArrows`/`clearArrows`，缩放档位换密度） |
 | `map/situation.js` | 态势实体构建 + 时间窗显隐 + 精神印记 toast 回调（`buildSituationLayers`） |
 
@@ -82,6 +83,10 @@ components ─▶ composables ─▶ mock（数据）─┐
 - **增量折线**：`createTravelTracker` 返回的 `update(route, pos)` 只在跨越加密点时追加、同段推进时改队尾；
   队尾偏移 <1km（`TRAVEL.TAIL_EPS`）不触发 `setLatLngs`（限流）。
   `positionAt(..., { noTravel: true })` 跳过每帧全量 traveled 分配。完成态缓存最终数组短路。
+- **飞行中的实时路线**：普通视图四条路线均由 `createRouteLines(map)` 创建；renderer 的 `update` 与地图
+  `zoomend` 事件捕获缩放及像素原点（`zoomend` 捕获先于业务重绘）。`setLatLngs` 重绘和图层重新加入
+  使用该坐标参考，避免与飞行中的 SVG 变换叠加；
+  `zoomend` / `viewreset` 的原生投影流程保持不变，播放推进与增量折线无需暂停。
 - **方向箭头**：`syncArrows` 沿已走路径每 140km（zoom≥7 时 60km，见 `ARROWS`）布一枚 ▲，
   按方位角旋转；前进增量放置，回拨超 step/4 或换密度档时整组重建（`arrowMaxKm` 单调递增防陈旧箭头残留）。
 - **事件标记**：57 个手绘符号 divIcon（七种不规则轮廓，会师为 ★）；显隐由组件内 `syncMarkerVisibility`

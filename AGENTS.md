@@ -101,6 +101,8 @@ docs/
   （热层 `markRaw` + 冷层变更检测推送）；禁止把逐帧变化的状态直接做成 reactive 供 UI 订阅。
 - 播放热路径（`render()` 每 50ms 一次）禁止每帧重建大数组/新建对象；已走折线由
   `createTravelTracker` 增量维护，`positionAt` 传 `{ noTravel: true }`。
+- 普通视图路线统一由 `map/routeLines.js` 的 `createRouteLines(map)` 创建，实时重绘必须沿用
+  SVG renderer 的投影参考，不能在飞行缩放期间直接按当前地图坐标重绘（见 docs/dev/architecture.md）。
 - 镜头是状态机（`camera.js` 的 `busy` 飞行互斥 + EMA 跟拍）：改镜头逻辑前先读 `map/camera.js` 与
   `SandboxMap.vue` 相关节注释；所有镜头移动必须走 `createCamera().begin()`，禁止裸调 `flyTo`。
 - 遮挡环境兼容（IAB/失焦）：涉及动画的路径必须有非 rAF 兜底；新增过渡不得依赖 `<transition>` 的 out-in。

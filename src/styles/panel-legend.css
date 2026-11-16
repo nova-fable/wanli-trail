@@ -1,8 +1,15 @@
 /* panel-legend.css · 图例面板（部队图例 + 兵力消长） */
 
 /* ===== 图例：兵力消长 ===== */
-/* 底部同样预留时间带高度（同右侧三个面板），展开过长时卡内滚动 */
-.army-legend { max-height: calc(100% - 142px); overflow-y: auto; }
+/* 底部同样预留时间带高度（同右侧三个面板），展开过长时卡内滚动；
+   滚动条隐藏但保留滚动（scrollbar-width: none 兼容 Firefox，::-webkit-scrollbar 兼容 Chromium/Safari） */
+.army-legend {
+  max-height: calc(100% - 142px);
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.army-legend::-webkit-scrollbar { display: none; }
 .str-box { padding: 2px 4px 4px; }
 /* 出发→到达区间说明允许换行（固定宽度下不再撑开卡片） */
 .str-total { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; }

@@ -26,7 +26,7 @@ export default {
   'tip.restart': 'Back to October 1934 and replay',
   'tip.terrain3d': 'Open the 3D terrain preview for Jiajin Mountain and the Songpan Grasslands',
   'tip.lang': 'Switch interface language (English / 中文)',
-  'tip.more': 'More menu: Long March Spirit, replay and view settings',
+  'tip.more': 'More menu: Long March Spirit, replay, copy link and view settings',
   'tip.basemap': 'Switch basemap',
   'tip.compass': 'North is up',
   'tip.copyLink': 'Copy a shareable link to the current date and event',
@@ -135,9 +135,9 @@ export default {
   'help.hk.play': 'Play / Pause',
   'help.hk.days': 'Jump 7 days',
   'help.hk.close': 'Close panels',
-  'help.hk.more': 'Spirit · Replay',
+  'help.hk.more': 'Spirit · Replay · Copy link',
   'help.sec':
-    'The More ▾ menu holds ★ Long March Spirit and ↻ Replay; at ≤1100px language, basemap and 3D terrain also fold into it. Drag the map to take over the camera (follow turns off); click map icons, timeline dots or index rows to jump; the legend toggles routes and battlefield layers.',
+    'The More ▾ menu holds ★ Long March Spirit, ↻ Replay and ⧉ Copy Link; at ≤1100px language, basemap and 3D terrain also fold into it. Drag the map to take over the camera (follow turns off); click map icons, timeline dots or index rows to jump; the legend toggles routes and battlefield layers.',
 
   // ===== Language =====
   'lang.label': 'Language',

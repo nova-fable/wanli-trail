@@ -41,6 +41,19 @@
 
 .header-spacer { flex: 1; }
 
+.header-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.header-sep {
+  width: 1px;
+  height: 22px;
+  background: var(--line);
+  flex: none;
+}
+
 .seg {
   display: flex;
   align-items: center;
@@ -55,13 +68,14 @@
   color: var(--text-dim);
   transition: all 0.15s;
 }
+.seg button:hover { color: var(--text); }
 .seg button.on {
   background: rgba(212, 169, 78, 0.16);
   color: var(--accent);
 }
 .seg button + button { border-left: 1px solid var(--line); }
 
-.pill-toggle {
+.pill-btn {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -74,14 +88,74 @@
   transition: all 0.15s;
   white-space: nowrap;
 }
+.pill-btn:hover { color: var(--text); border-color: var(--line-strong); }
+.pill-btn.on { color: var(--text); border-color: var(--accent); }
 .pill-toggle .led {
   width: 7px; height: 7px;
   border-radius: 50%;
   background: #3a4452;
   transition: all 0.15s;
 }
-.pill-toggle.on { color: var(--text); border-color: var(--accent); }
 .pill-toggle.on .led { background: var(--accent); box-shadow: 0 0 6px var(--accent); }
+.pill-panel.on {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: rgba(212, 169, 78, 0.12);
+}
+.pill-more.on { color: var(--accent); border-color: var(--accent); }
+
+.more-wrap { position: relative; }
+.more-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 1150;
+  min-width: 196px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: var(--panel);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-ctrl);
+  box-shadow: var(--shadow-panel);
+  backdrop-filter: blur(8px);
+}
+.more-item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--text-dim);
+  text-align: left;
+  white-space: nowrap;
+  transition: all 0.15s;
+}
+.more-item:hover { color: var(--text); background: rgba(212, 169, 78, 0.1); }
+.more-item.more-accent { color: var(--accent); }
+.more-item.on {
+  color: var(--accent);
+  background: rgba(212, 169, 78, 0.14);
+}
+.more-sep { height: 1px; margin: 4px 2px; background: var(--line); }
+.more-view {
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid var(--line);
+}
+.more-label {
+  padding: 4px 10px 2px;
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: var(--text-dim);
+}
+.more-seg { width: 100%; }
+.more-seg button { flex: 1; padding: 6px 8px; text-align: center; }
 
 /* ===== 地图区 ===== */
 
@@ -92,7 +166,8 @@
 .tl-track:focus-visible,
 .tl-ev:focus-visible,
 .ep-close:focus-visible,
-.pill-toggle:focus-visible,
+.pill-btn:focus-visible,
+.more-item:focus-visible,
 .seg button:focus-visible,
 .tl-speed button:focus-visible {
   outline: 2px solid var(--accent);

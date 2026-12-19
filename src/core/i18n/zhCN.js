@@ -16,6 +16,9 @@ export default {
   'pill.finale': '★ 长征精神',
   'pill.restart': '↻ 重新播放',
   'pill.terrain3d': '3D 地形',
+  'pill.lang': 'EN',
+  'pill.more': '更多 ▾',
+  'more.view': '视图设置',
   'tip.follow': '播放时镜头跟随部队推进（拖动地图会自动关闭）',
   'tip.autoTour': '播放跨越关键事件时自动暂停并讲解',
   'tip.figures': '查看长征关键人物志，点击人物跳转其登场事件',
@@ -23,6 +26,8 @@ export default {
   'tip.finale': '查看长征精神结语：五大精神 · 数说长征 · 七律长征',
   'tip.restart': '回到 1934 年 10 月重新播放',
   'tip.terrain3d': '打开夹金山与松潘草地的 3D 地形预览',
+  'tip.lang': '切换界面语言（中文 / English）',
+  'tip.more': '展开更多菜单：长征精神、重新播放与视图设置',
   'tip.basemap': '切换底图',
   'tip.compass': '上北下南',
 

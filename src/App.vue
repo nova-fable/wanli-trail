@@ -27,6 +27,7 @@ import { initPrefs } from './composables/usePrefs'
 import { useWeather } from './composables/useWeather'
 import { route, navigate, initRouter, ROUTES } from './router'
 import { useI18n } from './core/i18n'
+import { LANG } from './core/enums'
 // DAY_MS 单源在 utils：本文件此前自带一份 86400000 字面量副本
 import { DAY_MS } from './utils/geo'
 
@@ -37,7 +38,7 @@ initPrefs()
 // 初始化路由（读当前 hash → 首帧即落在正确页面）
 initRouter()
 
-const { t, lang: langState, setLang, langs } = useI18n()
+const { t, lang: langState, setLang } = useI18n()
 
 // 季节色调随播放时间推移（map-wrap 的 data-tone 驱动底图叠色层）
 const { tone: seasonTone } = useWeather()
@@ -48,6 +49,31 @@ const showIndex = ref(false)
 const showHelp = ref(false)
 const showFinale = ref(false)
 const showTerrain3D = ref(false)
+const showMore = ref(false)
+const moreWrap = ref(null)
+
+/** 单按钮切换语言（中文 ↔ EN） */
+function toggleLang() {
+  setLang(langState.lang === LANG.ZH_CN ? LANG.EN : LANG.ZH_CN)
+}
+
+/** 更多菜单一次性动作：打开结语页并收起菜单 */
+function openFinale() {
+  showMore.value = false
+  showFinale.value = true
+}
+
+/** 更多菜单一次性动作：重新播放并收起菜单 */
+function onRestart() {
+  showMore.value = false
+  restart()
+}
+
+/** 点击菜单外部关闭「更多」popover */
+function onDocClick(e) {
+  if (!showMore.value) return
+  if (moreWrap.value && !moreWrap.value.contains(e.target)) showMore.value = false
+}
 
 // 播放自然到达终点（演示讲解或连播）→ 弹出长征精神结语。
 // finished 仅由 tick 置位（seek 不置位），拖动/跳转不会误触。
@@ -73,7 +99,8 @@ function onStart(mode) {
  * @returns {boolean} 是否有关闭对象（无则吞掉按键不做任何事）
  */
 function closeTopOverlay() {
-  if (showTerrain3D.value && playback.panelEvent) closePanel()
+  if (showMore.value) showMore.value = false
+  else if (showTerrain3D.value && playback.panelEvent) closePanel()
   else if (showTerrain3D.value) showTerrain3D.value = false
   else if (showHelp.value) showHelp.value = false
   else if (showIndex.value) showIndex.value = false
@@ -121,8 +148,14 @@ function onKey(e) {
     seek(playback.time - 7 * DAY_MS, { keepPanel: true })
   }
 }
-onMounted(() => window.addEventListener('keydown', onKey))
-onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
+onMounted(() => {
+  window.addEventListener('keydown', onKey)
+  document.addEventListener('click', onDocClick)
+})
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onKey)
+  document.removeEventListener('click', onDocClick)
+})
 </script>
 
 <template>
@@ -139,82 +172,117 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
       </div>
       <div class="header-spacer"></div>
 
-      <div class="seg" :title="t('lang.label')">
+      <!-- 视图设置：桌面平铺，≤768px 折叠进「更多」菜单 -->
+      <div class="header-group header-view">
+        <button class="pill-btn" :title="t('tip.lang')" @click="toggleLang">{{ t('pill.lang') }}</button>
+        <div class="seg" :title="t('tip.basemap')">
+          <button
+            v-for="b in BASEMAPS"
+            :key="b.key"
+            :class="{ on: playback.basemap === b.key }"
+            @click="playback.basemap = b.key"
+          >
+            {{ b.name }}
+          </button>
+        </div>
         <button
-          v-for="l in langs"
-          :key="l.key"
-          :class="{ on: langState.lang === l.key }"
-          @click="setLang(l.key)"
+          class="pill-btn"
+          :class="{ on: showTerrain3D }"
+          :title="t('tip.terrain3d')"
+          @click="showTerrain3D = !showTerrain3D"
         >
-          {{ l.label }}
+          {{ t('pill.terrain3d') }}
         </button>
       </div>
+      <span class="header-sep sep-view" aria-hidden="true"></span>
 
-      <div class="seg" :title="t('tip.basemap')">
+      <!-- 真开关：只有 LED 状态开关带小圆点 -->
+      <div class="header-group">
         <button
-          v-for="b in BASEMAPS"
-          :key="b.key"
-          :class="{ on: playback.basemap === b.key }"
-          @click="playback.basemap = b.key"
+          class="pill-btn pill-toggle"
+          :class="{ on: playback.follow }"
+          :title="t('tip.follow')"
+          @click="playback.follow = !playback.follow"
         >
-          {{ b.name }}
+          <span class="led"></span>{{ t('pill.follow') }}
+        </button>
+        <button
+          class="pill-btn pill-toggle"
+          :class="{ on: playback.autoTour }"
+          :title="t('tip.autoTour')"
+          @click="playback.autoTour = !playback.autoTour"
+        >
+          <span class="led"></span>{{ t('pill.autoTour') }}
         </button>
       </div>
+      <span class="header-sep" aria-hidden="true"></span>
 
-      <button
-        class="pill-toggle"
-        :class="{ on: playback.follow }"
-        :title="t('tip.follow')"
-        @click="playback.follow = !playback.follow"
-      >
-        <span class="led"></span>{{ t('pill.follow') }}
-      </button>
+      <!-- 面板入口：无 LED，打开时用 on 高亮 -->
+      <div class="header-group">
+        <button
+          class="pill-btn pill-panel"
+          :class="{ on: showFigures }"
+          :title="t('tip.figures')"
+          @click="showFigures = !showFigures"
+        >
+          {{ t('pill.figures') }}
+        </button>
+        <button
+          class="pill-btn pill-panel"
+          :class="{ on: showIndex }"
+          :title="t('tip.index', { n: EVENTS.length })"
+          @click="showIndex = !showIndex"
+        >
+          {{ t('pill.index') }}
+        </button>
+      </div>
+      <span class="header-sep" aria-hidden="true"></span>
 
-      <button
-        class="pill-toggle"
-        :class="{ on: playback.autoTour }"
-        :title="t('tip.autoTour')"
-        @click="playback.autoTour = !playback.autoTour"
-      >
-        <span class="led"></span>{{ t('pill.autoTour') }}
-      </button>
-
-      <button
-        class="pill-toggle"
-        :class="{ on: showFigures }"
-        :title="t('tip.figures')"
-        @click="showFigures = !showFigures"
-      >
-        <span class="led"></span>{{ t('pill.figures') }}
-      </button>
-
-      <button
-        class="pill-toggle"
-        :class="{ on: showIndex }"
-        :title="t('tip.index', { n: EVENTS.length })"
-        @click="showIndex = !showIndex"
-      >
-        <span class="led"></span>{{ t('pill.index') }}
-      </button>
-
-      <button
-        class="pill-toggle finale-btn"
-        :title="t('tip.finale')"
-        @click="showFinale = true"
-      >
-        ★ 长征精神
-      </button>
-
-      <button
-        class="pill-toggle"
-        :class="{ on: showTerrain3D }"
-        :title="t('tip.terrain3d')"
-        @click="showTerrain3D = !showTerrain3D"
-      >
-        {{ t('pill.terrain3d') }}
-      </button>
-
-      <button class="pill-toggle" :title="t('tip.restart')" @click="restart">{{ t('pill.restart') }}</button>
+      <!-- 菜单动作：低频 + 一次性动作 -->
+      <div class="header-group">
+        <div ref="moreWrap" class="more-wrap">
+          <button
+            class="pill-btn pill-more"
+            :class="{ on: showMore }"
+            :title="t('tip.more')"
+            aria-haspopup="menu"
+            :aria-expanded="showMore"
+            @click.stop="showMore = !showMore"
+          >
+            {{ t('pill.more') }}
+          </button>
+          <div v-if="showMore" class="more-menu" role="menu">
+            <button class="more-item more-accent" role="menuitem" :title="t('tip.finale')" @click="openFinale">
+              {{ t('pill.finale') }}
+            </button>
+            <button class="more-item" role="menuitem" :title="t('tip.restart')" @click="onRestart">
+              {{ t('pill.restart') }}
+            </button>
+            <div class="more-view" role="group" :aria-label="t('more.view')">
+              <div class="more-label">{{ t('more.view') }}</div>
+              <button class="more-item" :title="t('tip.lang')" @click="toggleLang">{{ t('pill.lang') }}</button>
+              <div class="seg more-seg" :title="t('tip.basemap')">
+                <button
+                  v-for="b in BASEMAPS"
+                  :key="b.key"
+                  :class="{ on: playback.basemap === b.key }"
+                  @click="playback.basemap = b.key"
+                >
+                  {{ b.name }}
+                </button>
+              </div>
+              <button
+                class="more-item"
+                :class="{ on: showTerrain3D }"
+                :title="t('tip.terrain3d')"
+                @click="showTerrain3D = !showTerrain3D"
+              >
+                {{ t('pill.terrain3d') }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
     </header>
 
     <main class="app-main">

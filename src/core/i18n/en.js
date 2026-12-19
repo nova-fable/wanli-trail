@@ -14,6 +14,9 @@ export default {
   'pill.finale': '★ Long March Spirit',
   'pill.restart': '↻ Replay',
   'pill.terrain3d': '3D Terrain',
+  'pill.lang': '中文',
+  'pill.more': 'More ▾',
+  'more.view': 'View',
   'tip.follow': 'Camera follows the marching troops during playback (map drag turns it off)',
   'tip.autoTour': 'Pause and narrate when playback crosses a key event',
   'tip.figures': 'Key figures of the Long March; click one to jump to their debut event',
@@ -21,6 +24,8 @@ export default {
   'tip.finale': 'The Long March spirit: five essences · numbers · the poem',
   'tip.restart': 'Back to October 1934 and replay',
   'tip.terrain3d': 'Open the 3D terrain preview for Jiajin Mountain and the Songpan Grasslands',
+  'tip.lang': 'Switch interface language (English / 中文)',
+  'tip.more': 'More menu: Long March Spirit, replay and view settings',
   'tip.basemap': 'Switch basemap',
   'tip.compass': 'North is up',
 

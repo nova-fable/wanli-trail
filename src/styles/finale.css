@@ -125,7 +125,3 @@
 }
 .finale-quote span { display: block; margin-top: 6px; font-size: 11px; color: #9d937d; }
 .finale-actions { display: flex; gap: 14px; margin-top: 44px; flex-wrap: wrap; justify-content: center; }
-
-/* 顶栏长征精神按钮 */
-.pill-toggle.finale-btn { border-color: rgba(212, 169, 78, 0.45); color: var(--accent); }
-.pill-toggle.finale-btn:hover { border-color: var(--accent); background: rgba(212, 169, 78, 0.1); }

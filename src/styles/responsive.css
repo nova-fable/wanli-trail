@@ -7,10 +7,15 @@
   .app-title .years { display: none; }
 }
 @media (max-width: 768px) {
-  .app-header { overflow-x: auto; }
+  .app-header { gap: 8px; overflow: hidden; }
+  .header-view,
+  .header-view + .header-sep { display: none; }
+  .more-view { display: flex; }
+  .header-sep { height: 20px; }
   .app-footer { padding: 0 8px 8px; }
   .timeline-dock { width: calc(100vw - 16px); }
-  .pill-toggle { padding: 4px 9px; font-size: 11px; }
+  .pill-btn { padding: 4px 9px; font-size: 11px; }
+  .header-group { gap: 6px; }
   .army-legend { width: 190px; font-size: 11px; }
   .event-panel,
   .figures-panel,
@@ -48,6 +53,13 @@
     left: 8px;
     max-height: max(140px, calc(100% - 265px - clamp(78px, 19vh, 132px)));
   }
+}
+@media (max-width: 560px) {
+  .app-header { gap: 6px; padding: 0 8px; }
+  .app-title { font-size: 0; gap: 0; letter-spacing: 0; }
+  .app-title .title-star { font-size: 22px; }
+  .header-sep { display: none; }
+  .pill-btn { padding: 4px 7px; }
 }
 @media (max-width: 480px) {
   .tl-top { gap: 8px; }

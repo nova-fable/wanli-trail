@@ -16,6 +16,7 @@ export default {
   'pill.terrain3d': '3D Terrain',
   'pill.lang': '中文',
   'pill.more': 'More ▾',
+  'pill.copyLink': '⧉ Copy Link',
   'more.view': 'View',
   'tip.follow': 'Camera follows the marching troops during playback (map drag turns it off)',
   'tip.autoTour': 'Pause and narrate when playback crosses a key event',
@@ -28,9 +29,12 @@ export default {
   'tip.more': 'More menu: Long March Spirit, replay and view settings',
   'tip.basemap': 'Switch basemap',
   'tip.compass': 'North is up',
+  'tip.copyLink': 'Copy a shareable link to the current date and event',
 
   // ===== Common =====
   'close': 'Close',
+  'toast.copyOk': 'Current view link copied',
+  'toast.copyFail': 'Copy failed — copy the address bar manually',
 
   // ===== Intro =====
   'intro.title': 'The Long March',

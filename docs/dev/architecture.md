@@ -39,7 +39,7 @@ components ─▶ composables ─▶ mock（数据）─┐
 | `src/core/constants/` | 按域拆分的常量单源（map/icons/playback/history/colors/storage/ui） | 不存业务数据 |
 | `src/core/enums/` | UI 枚举（`MARKER_MODE`/`LANG`）字符串字面量单源 | 史实域枚举留在 mock |
 | `src/core/i18n/` | 列式词典引擎（zhCN 基础键源 + en Partial + `t()`） | 不键化史实内容 |
-| `src/utils/` | 无状态纯工具（geo/date/format） | 不持有状态、不读数据仓库、不碰 DOM |
+| `src/utils/` | 无状态纯工具（geo/date/format/deeplink） | 不持有状态、不读数据仓库、不碰 DOM |
 | `src/map/` | Leaflet 域模块（icons/camera/traveled/arrows/situation/routeLines/routeProjection/parallel/walkerMotion）与地名锦旗（bannerCloth/bannerLayout/wovenBanners）、3D 地形（terrain3d） | 不含 Vue 响应式状态 |
 | `src/composables/` | 响应式单例与复用逻辑（`useLayers` 开关 / `useRoutes` 路线几何 / `useArmyStatus` 行军状态 / `usePlayback` 播放引擎 / `usePrefs` 持久化 / `useTimeline` 时间带 / `useMapBase` 底图 / `useWeather` 天气与季节取数） | 不直接操作 Leaflet 图层 |
 | `src/components/` | 视图组件；`SandboxMap.vue` 只编排地图 | 组件内禁止 `<style>` 块 |
@@ -94,6 +94,10 @@ components ─▶ composables ─▶ mock（数据）─┐
   （讲解中的事件始终可见）；`all` 模式未发生淡化。仅跨越计数或模式变化时 diff 更新 DOM。
   已越过事件数由 `countPassed(t)` 二分求得（`EVENT_TS` 预解析，与 `EVENTS` 同序）。
 - **路由与启动**：hash 路由双页（intro/sandbox），`#/sandbox` 深链直达；路由名枚举 `ROUTES` 在 router/index.js。
+  深链参数格式 `#/sandbox?date=YYYY-MM-DD&event=<eventId>&army=<armyKey>`（均可选，非法值忽略；
+  解析/构造在 `utils/deeplink.js`）：偏好与路由初始化后、首帧渲染前一次性恢复——`date` 走 `seek`
+  定位（不自动播放）、`event` 有效时定位到事件日期并打开讲解卡、`army` 有效时仅保证该军可见。
+  顶栏「更多 ▾ → 复制链接」用当前日期与打开的事件构造完整 URL。
 - **态势显隐**：`buildSituationLayers(map).update(t, { playing, onStory })` 每帧只比对时间窗
   （`parseDate` 已记忆化），状态翻转才增删图层；江河要津为静态地理层，仅受图例开关控制。
 

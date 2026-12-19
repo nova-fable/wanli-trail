@@ -20,16 +20,21 @@ import IntroOverlay from './components/IntroOverlay.vue'
 import FiguresPanel from './components/FiguresPanel.vue'
 import AtmosphereFx from './components/AtmosphereFx.vue'
 import FinaleOverlay from './components/FinaleOverlay.vue'
-import { playback, toggle, restart, startTour, startExplore, seek, closePanel } from './composables/usePlayback'
+import {
+  playback, toggle, restart, startTour, startExplore, seek, closePanel,
+  openEvent, flashToast, T_START, T_END,
+} from './composables/usePlayback'
 import { BASEMAPS } from './composables/useMapBase'
-import { EVENTS } from './mock'
+import { EVENTS, ARMIES } from './mock'
+import { armyVisible } from './composables/useLayers'
 import { initPrefs } from './composables/usePrefs'
 import { useWeather } from './composables/useWeather'
 import { route, navigate, initRouter, ROUTES } from './router'
 import { useI18n } from './core/i18n'
 import { LANG } from './core/enums'
 // DAY_MS 单源在 utils：本文件此前自带一份 86400000 字面量副本
-import { DAY_MS } from './utils/geo'
+import { DAY_MS, parseDate } from './utils/geo'
+import { parseDeepLink, buildDeepLink, formatDateParam } from './utils/deeplink'
 
 const Terrain3D = defineAsyncComponent(() => import('./components/Terrain3D.vue'))
 
@@ -37,6 +42,30 @@ const Terrain3D = defineAsyncComponent(() => import('./components/Terrain3D.vue'
 initPrefs()
 // 初始化路由（读当前 hash → 首帧即落在正确页面）
 initRouter()
+
+/**
+ * 恢复沙盘深链：sandbox 路由下按查询参数落位（启动首帧渲染前与同页 hashchange 时调用）。
+ * date 走 seek 定位（不启动播放）；event 有效时定位事件日期并打开讲解卡；
+ * army 有效时仅保证该军可见（不隐藏其他军）；非法参数忽略。
+ */
+function restoreDeepLink() {
+  if (route.name !== ROUTES.SANDBOX) return
+  const link = parseDeepLink(location.hash, {
+    eventIds: EVENTS.map((e) => e.id),
+    armyKeys: ARMIES.map((a) => a.key),
+    range: { start: T_START, end: T_END },
+  })
+  const ev = link.event ? EVENTS.find((e) => e.id === link.event) : null
+  if (ev) {
+    seek(parseDate(ev.date))
+    openEvent(ev)
+  } else if (link.time != null) {
+    seek(link.time)
+  }
+  if (link.army && link.army in armyVisible) armyVisible[link.army] = true
+}
+
+restoreDeepLink()
 
 const { t, lang: langState, setLang } = useI18n()
 
@@ -67,6 +96,51 @@ function openFinale() {
 function onRestart() {
   showMore.value = false
   restart()
+}
+
+/** 当前画面分享链接：含当前日期与当前打开的事件（如有） */
+function currentShareUrl() {
+  const hash = buildDeepLink({
+    date: formatDateParam(playback.time),
+    event: playback.panelEvent?.id,
+  })
+  return `${location.origin}${location.pathname}${hash}`
+}
+
+/** 旧环境降级复制（navigator.clipboard 不可用或被拒绝时） */
+function copyWithTextarea(text) {
+  try {
+    const ta = document.createElement('textarea')
+    ta.value = text
+    ta.setAttribute('readonly', '')
+    ta.style.position = 'fixed'
+    ta.style.top = '-1000px'
+    ta.style.opacity = '0'
+    document.body.appendChild(ta)
+    ta.select()
+    const ok = document.execCommand('copy')
+    document.body.removeChild(ta)
+    return ok
+  } catch {
+    return false
+  }
+}
+
+/** 更多菜单一次性动作：复制当前画面链接并收起菜单 */
+async function onCopyLink() {
+  showMore.value = false
+  const url = currentShareUrl()
+  let ok = false
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(url)
+      ok = true
+    }
+  } catch {
+    ok = false
+  }
+  if (!ok) ok = copyWithTextarea(url)
+  flashToast(ok ? t('toast.copyOk') : t('toast.copyFail'))
 }
 
 /** 点击菜单外部关闭「更多」popover */
@@ -151,10 +225,13 @@ function onKey(e) {
 onMounted(() => {
   window.addEventListener('keydown', onKey)
   document.addEventListener('click', onDocClick)
+  // 同页改 hash 直达新深链（如粘贴地址）：路由已初始化，按同样语义重新落位
+  window.addEventListener('hashchange', restoreDeepLink)
 })
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKey)
   document.removeEventListener('click', onDocClick)
+  window.removeEventListener('hashchange', restoreDeepLink)
 })
 </script>
 
@@ -257,6 +334,9 @@ onBeforeUnmount(() => {
             </button>
             <button class="more-item" role="menuitem" :title="t('tip.restart')" @click="onRestart">
               {{ t('pill.restart') }}
+            </button>
+            <button class="more-item" role="menuitem" :title="t('tip.copyLink')" @click="onCopyLink">
+              {{ t('pill.copyLink') }}
             </button>
             <div class="more-view" role="group" :aria-label="t('more.view')">
               <div class="more-label">{{ t('more.view') }}</div>

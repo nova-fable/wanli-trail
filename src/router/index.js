@@ -16,9 +16,9 @@ export const ROUTES = {
   SANDBOX: 'sandbox', // 沙盘页：地图 + 播放控制 + 全部浮层
 }
 
-/** 从当前 hash 解析路由名；无法识别的值一律回退开场页（非法深链兜底） */
+/** 从当前 hash 解析路由名；忽略 `?` 后的深链查询参数，无法识别的值一律回退开场页（非法深链兜底） */
 function parseHash() {
-  const h = location.hash.replace(/^#\/?/, '')
+  const h = location.hash.replace(/^#\/?/, '').split('?')[0]
   return h === ROUTES.SANDBOX ? ROUTES.SANDBOX : ROUTES.INTRO
 }
 

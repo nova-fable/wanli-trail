@@ -18,6 +18,7 @@ export default {
   'pill.terrain3d': '3D 地形',
   'pill.lang': 'EN',
   'pill.more': '更多 ▾',
+  'pill.copyLink': '⧉ 复制链接',
   'more.view': '视图设置',
   'tip.follow': '播放时镜头跟随部队推进（拖动地图会自动关闭）',
   'tip.autoTour': '播放跨越关键事件时自动暂停并讲解',
@@ -30,9 +31,12 @@ export default {
   'tip.more': '展开更多菜单：长征精神、重新播放与视图设置',
   'tip.basemap': '切换底图',
   'tip.compass': '上北下南',
+  'tip.copyLink': '复制当前日期与事件的沙盘链接，可直接分享',
 
   // ===== 通用 =====
   'close': '关闭',
+  'toast.copyOk': '已复制当前画面链接',
+  'toast.copyFail': '复制失败，请手动复制地址栏链接',
 
   // ===== 开场页 =====
   'intro.title': '红军长征',

@@ -21,6 +21,7 @@ components → composables → mock(数据) ─┐
 | `geo.js` | 位置/时间/地理 barrel：时间基元 + 球面几何 + 路线插值 | `DAY_MS` `parseDate` `endOfDay` `formatCnDate` `clamp` `haversineKm` `catmullRomDensify` `prepareRoute` `positionAt` |
 | `date.js` | 时间窗判定与「长征第 N 天」 | `inWindow` `dayOfMarch` |
 | `format.js` | 史实数据行 → 界面文案/展示对象 | `armyColor` `armyName` |
+| `deeplink.js` | 沙盘深链查询参数解析/构造（事件 id 与部队 key 由调用方传入校验） | `parseDeepLink` `buildDeepLink` `formatDateParam` `isValidDateParam` |
 
 ## 什么该放哪：判定规则
 

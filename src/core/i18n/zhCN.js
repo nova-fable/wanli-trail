@@ -58,6 +58,8 @@ export default {
   // ===== 图例面板 =====
   'legend.armies': '红军部队',
   'legend.fold': '点击折叠/展开图例',
+  'legend.expandTip': '展开红军部队图例',
+  'legend.collapseTip': '收起红军部队图例',
   'legend.status.idle': '待出发',
   'legend.status.done': '✓ 已到达',
   'legend.status.marching': '行军中 {pct}%',

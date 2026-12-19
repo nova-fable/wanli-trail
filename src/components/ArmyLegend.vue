@@ -5,7 +5,7 @@
   性能：行军进度读 useArmyStatus 的冷层 armyDisplay，避免订阅 50ms 热路径。
 -->
 <script setup>
-import { computed } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import {
   ARMIES,
   ZONES,
@@ -25,11 +25,50 @@ import { legendCollapsed } from '../composables/usePrefs'
 import { useI18n } from '../core/i18n'
 import { MARKER_MODE } from '../core/enums'
 import { ZONE_COLOR, GOLD_COLOR, RIVER_COLOR } from '../core/constants/colors'
+import { MAP_VIEW } from '../core/constants/map'
 
 const { t } = useI18n()
 import { inWindow } from '../utils/date'
 
 const collapsed = legendCollapsed
+
+// 窄屏（断点与 responsive.css 同值，JS 单源 MAP_VIEW.NARROW_BREAKPOINT）：
+// 图例默认折叠为左上角入口，展开态只存内存；桌面折叠偏好 legendCollapsed 原样保留。
+const narrowQuery =
+  typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+    ? window.matchMedia(`(max-width: ${MAP_VIEW.NARROW_BREAKPOINT}px)`)
+    : null
+const isNarrow = ref(!!narrowQuery?.matches)
+const narrowOpen = ref(false)
+const toggleEl = ref(null)
+
+function onNarrowChange(e) {
+  isNarrow.value = e.matches
+  if (!e.matches) narrowOpen.value = false
+}
+
+/** Esc 收起抽屉并把焦点还给入口按钮 */
+function closeNarrow() {
+  narrowOpen.value = false
+  toggleEl.value?.focus()
+}
+
+// 捕获阶段接管 Esc：抽屉展开时优先收起自身，不连带触发 App.vue 的 closeTopOverlay 浮层栈
+function onNarrowKeydown(e) {
+  if (e.code !== 'Escape' || !isNarrow.value || !narrowOpen.value) return
+  e.preventDefault()
+  e.stopImmediatePropagation()
+  closeNarrow()
+}
+
+onMounted(() => {
+  narrowQuery?.addEventListener('change', onNarrowChange)
+  window.addEventListener('keydown', onNarrowKeydown, true)
+})
+onBeforeUnmount(() => {
+  narrowQuery?.removeEventListener('change', onNarrowChange)
+  window.removeEventListener('keydown', onNarrowKeydown, true)
+})
 
 // 读**冷层** armyDisplay（仅在可见变化时被推送），
 // 而非 render() 每帧直写的热层——否则本组件每秒整体重渲染 20 次
@@ -80,12 +119,26 @@ const strengths = computed(() => {
 </script>
 
 <template>
-  <div class="army-legend">
-    <h4 class="lg-head" :title="t('legend.fold')" @click="collapsed = !collapsed">
+  <div class="army-legend" :class="{ 'is-narrow': isNarrow, open: isNarrow && narrowOpen }">
+    <button
+      v-if="isNarrow"
+      ref="toggleEl"
+      type="button"
+      class="lg-toggle"
+      :aria-expanded="narrowOpen"
+      aria-controls="army-legend-body"
+      :aria-label="narrowOpen ? t('legend.collapseTip') : t('legend.expandTip')"
+      :title="narrowOpen ? t('legend.collapseTip') : t('legend.expandTip')"
+      @click="narrowOpen = !narrowOpen"
+    >
+      <span class="lg-toggle-label">{{ t('legend.armies') }}</span>
+      <span class="lg-toggle-icon" aria-hidden="true">{{ narrowOpen ? '✕' : '☰' }}</span>
+    </button>
+    <h4 v-else class="lg-head" :title="t('legend.fold')" @click="collapsed = !collapsed">
       {{ t('legend.armies') }}
       <span class="lg-fold">{{ collapsed ? '▸' : '▾' }}</span>
     </h4>
-    <div v-show="!collapsed">
+    <div v-show="isNarrow ? narrowOpen : !collapsed" id="army-legend-body" class="lg-body">
     <button
       v-for="a in ARMIES"
       :key="a.key"

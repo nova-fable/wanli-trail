@@ -56,6 +56,8 @@ export default {
   // ===== Legend =====
   'legend.armies': 'Red Army Routes',
   'legend.fold': 'Click to fold/unfold the legend',
+  'legend.expandTip': 'Expand Red Army Routes legend',
+  'legend.collapseTip': 'Collapse Red Army Routes legend',
   'legend.status.idle': 'Not started',
   'legend.status.done': '✓ Arrived',
   'legend.status.marching': 'Marching {pct}%',

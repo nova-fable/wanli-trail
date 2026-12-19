@@ -10,6 +10,58 @@
   -ms-overflow-style: none;
 }
 .army-legend::-webkit-scrollbar { display: none; }
+
+/* ===== 窄屏图例入口（≤768px 才渲染；布局见 responsive.css） ===== */
+.lg-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: var(--radius-ctrl);
+  background: rgba(15, 19, 26, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  color: var(--text);
+  font-size: 12px;
+  letter-spacing: 1px;
+  white-space: nowrap;
+  transition: color 0.15s, border-color 0.15s;
+}
+.lg-toggle:hover { color: var(--accent); border-color: rgba(212, 169, 78, 0.5); }
+.lg-toggle-icon { color: var(--accent); font-size: 13px; line-height: 1; }
+
+/* 展开后入口即抽屉标题栏：去掉胶囊外壳，左标题右收起图标 */
+.army-legend.open .lg-toggle {
+  width: 100%;
+  height: auto;
+  padding: 0 2px 8px;
+  border: none;
+  border-bottom: 1px solid var(--line-soft);
+  border-radius: 0;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+  font-family: var(--serif);
+  font-size: 13px;
+  letter-spacing: 2px;
+  color: var(--accent);
+}
+.army-legend.open .lg-toggle:hover { color: var(--accent-soft); border-bottom-color: var(--line-soft); }
+/* 抽屉内滚动：根容器只负责外框，标题栏不随内容滚走 */
+.army-legend.open .lg-body {
+  flex: 1;
+  min-height: 0;
+  margin-top: 8px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.army-legend.open .lg-body::-webkit-scrollbar { display: none; }
 .str-box { padding: 2px 4px 4px; }
 /* 出发→到达区间说明允许换行（固定宽度下不再撑开卡片） */
 .str-total { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; }

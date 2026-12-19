@@ -23,7 +23,38 @@
   .timeline-dock { width: calc(100vw - 16px); }
   .pill-btn { padding: 4px 9px; font-size: 11px; }
   .header-group { gap: 6px; }
-  .army-legend { width: 190px; font-size: 11px; }
+  /* 图例默认折叠：折叠态只留左上角紧凑入口（去面板外框），展开态为覆盖抽屉；
+     z-index 高于讲解卡（1000）以便抽屉可操作，仍低于时间带（1050）与顶栏（1100） */
+  .army-legend.is-narrow {
+    top: 8px;
+    left: 8px;
+    width: auto;
+    max-height: none;
+    padding: 0;
+    overflow: visible;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: none;
+    font-size: 11px;
+  }
+  .army-legend.is-narrow.open {
+    z-index: 1010;
+    display: flex;
+    flex-direction: column;
+    width: min(260px, calc(100vw - 32px));
+    max-height: calc(100% - 150px);
+    padding: 8px 10px 10px;
+    overflow: hidden;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-panel);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: var(--shadow-panel);
+  }
   .event-panel,
   .figures-panel,
   .event-index { width: min(330px, calc(100vw - 24px)); }
@@ -73,4 +104,6 @@
   .tl-speed button { min-width: 27px; padding: 3px; }
   .tl-continuous { padding: 4px 6px; }
   .tl-date .date-main { font-size: 12px; letter-spacing: 0; }
+  /* 极窄屏折叠入口只留图标，避免与右侧讲解卡（左缘 = 100vw - 342px）重叠 */
+  .army-legend.is-narrow:not(.open) .lg-toggle-label { display: none; }
 }

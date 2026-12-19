@@ -165,6 +165,7 @@
 
 /* 键盘可达性：焦点圈 */
 .army-item:focus-visible,
+.lg-toggle:focus-visible,
 .fp-item:focus-visible,
 .ei-item:focus-visible,
 .tl-track:focus-visible,

@@ -172,7 +172,7 @@ onBeforeUnmount(() => {
       </div>
       <div class="header-spacer"></div>
 
-      <!-- 视图设置：桌面平铺，≤768px 折叠进「更多」菜单 -->
+      <!-- 视图设置：桌面平铺，≤1100px 折叠进「更多」菜单 -->
       <div class="header-group header-view">
         <button class="pill-btn" :title="t('tip.lang')" @click="toggleLang">{{ t('pill.lang') }}</button>
         <div class="seg" :title="t('tip.basemap')">

@@ -22,12 +22,6 @@ const DICTS = {
   [LANG.EN]: en,
 }
 
-/** 语言选项（语言切换器渲染用；label 用目标语言自称，不键化） */
-export const LANGS = [
-  { key: LANG.ZH_CN, label: '中文' },
-  { key: LANG.EN, label: 'EN' },
-]
-
 /** 当前语言状态（单例） */
 const state = reactive({ lang: LANG.ZH_CN })
 
@@ -41,7 +35,7 @@ export function initI18n(saved) {
 
 /**
  * 切换语言（幂等保护由调用方/词典查重兜底）
- * @param {string} lang 目标语言码（LANGS 成员）
+ * @param {string} lang 目标语言码（LANG 成员）
  */
 export function setLang(lang) {
   if (DICTS[lang]) state.lang = lang
@@ -63,5 +57,5 @@ export function t(key, params) {
 
 /** 组件侧统一入口：解构使用（t 为稳定函数引用，可直接解构） */
 export function useI18n() {
-  return { t, lang: state, setLang, langs: LANGS }
+  return { t, lang: state, setLang }
 }

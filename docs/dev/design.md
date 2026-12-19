@@ -1,6 +1,6 @@
 # 设计语言 · 指挥舱 + 羊皮纸档案
 
-> 样式单源在 `src/styles/`：`global.css` 只保留 `@import` 清单，按语义分为 10 个分片
+> 样式单源在 `src/styles/`：`global.css` 只保留 `@import` 清单，按语义分为 11 个分片
 > （导入顺序即层叠顺序，见 [architecture.md](architecture.md#样式分层styles)）；
 > 设计 token 在 `tokens.css` 的 `:root`。本文解释"为什么长这样"与 token 用法。
 
@@ -29,6 +29,7 @@ JS 侧需要同值时走 `core/constants/colors.js`（取值单源），不要�
 | 分片 | 内容 |
 |---|---|
 | `tokens.css` | `:root` 设计 token + reset |
+| `boot.css` | `#boot` 预置启动屏（首帧防闪烁） |
 | `base.css` | 顶栏 / 无障碍焦点圈 / toast / tooltip / leaflet 基础覆盖 |
 | `map.css` | 地图容器·底图滤镜·羊皮纸·罗盘·比例尺·路线·标记·小红军·箭头·态势层·雪山草地氛围 |
 | `panel-legend.css` | 部队图例 + 兵力消长 |
@@ -64,4 +65,4 @@ JS 侧需要同值时走 `core/constants/colors.js`（取值单源），不要�
 ## 无障碍与响应式
 
 - 列表项一律 `<button>`（可聚焦、可键盘激活）；时间轴 `role="slider"` 支持 ←/→ 前后七天；金色 `:focus-visible` 焦点圈统一。
-- ≤1100px：顶栏不横滑，语言/底图/3D 地形折叠进「更多」菜单；≤768px 面板收窄让位、指北针隐藏、字幕缩号、初始视野按窄屏预留。
+- ≤1100px：顶栏不横滑，语言/底图/3D 地形折叠进「更多」菜单（popover 改 fixed 定位脱离顶栏裁剪）；≤900px 标题字号收小并隐藏年份；≤768px 面板收窄让位、指北针隐藏、字幕缩号、初始视野按窄屏预留；≤560px 标题只留星标、控件进一步收紧。

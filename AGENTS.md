@@ -12,7 +12,7 @@
 
 ## 技术栈
 
-- Vite 5 + Vue 3（`<script setup>`，纯 JS，无 TS、无路由、无全局状态库）
+- Vite 5 + Vue 3（`<script setup>`，纯 JS，无 TS、无全局状态库；极简手写 hash 路由 intro/sandbox 双页）
 - Leaflet 1.9（npm 引入，命令式集成，禁用 vue-leaflet 包装库）
 - 底图全部免 key：高德矢量 / Esri 地形 / OSM，均做仿古羊皮纸滤镜处理
 - 播放引擎为 **setInterval 50ms**（非 rAF：窗口被遮挡时 rAF 会被系统暂停）
@@ -33,6 +33,7 @@ src/core/                      跨域基础设施（不依赖业务组件）
   constants/colors.js           Leaflet 图层配色（JS 侧单源，含 GOLD_COLOR）
   constants/storage.js          localStorage 键名（STORAGE.PREFS）
   constants/ui.js               跨模块兜底时长（FALLBACKS：镜头飞行/toast 驻留）
+  constants/banners.js          地名锦旗布料与布局参数（BANNER_CLOTH / PLACE_BANNER）
   enums/index.js                UI 枚举（MARKER_MODE/LANG）
   i18n/                         列式词典引擎（zhCN 基础键源 + en Partial + t()）
 src/utils/                     无状态纯工具（归类索引见 utils/README.md）
@@ -48,6 +49,7 @@ src/composables/
   useTimeline.js               时间带逻辑层（刻度几何/悬停/拖动 seek 状态机）
   useMapBase.js                底图配置
   usePrefs.js                  用户偏好持久化（localStorage，含语言代管）
+  useWeather.js                天气/季节取数（按播放时间返回季节色调与天气节点）
 src/mock/                      史实数据集（唯一单源，使用契约见 mock/README.md）
   index.js                     barrel —— 全应用唯一引用入口
   events/                      index.js 装配层 + catalog.js 目录契约 +
@@ -56,17 +58,29 @@ src/mock/                      史实数据集（唯一单源，使用契约见 
   armies.js  routes/           四路红军元信息与带日期航点
   figures.js                   22 位人物（firstEvent 引用事件 id）
   rivers.js                    江河要津简化走线
-  stories.js strength.js quotes.js phases.js
+  stories.js strength.js quotes.js phases.js weather.js
 src/map/                       Leaflet 域逻辑模块（SandboxMap 只编排）
   icons.js                      五类点标记 SVG 工厂（几何常量取 core/constants/icons）
   camera.js                     跟随镜头状态机（飞行互斥 + EMA 跟拍）
   traveled.js                   已走折线增量维护（热路径性能关键）
   arrows.js                     方向箭头增量布设
   situation.js                  态势构建 + 时间窗显隐
-src/styles/                    样式单源：global.css 为 @import 清单，按语义分 10 片
-  tokens.css                    :root 设计 token + reset（分片顺序即层叠顺序，见 docs/dev/design.md）
-src/components/                视图组件（SandboxMap/TimelineBar/EventPanel/EventIndex/ArmyLegend/...）
+  routeLines.js routeProjection.js  实时路线投影参考帧
+  parallel.js walkerMotion.js   并行视图主部队挑选 / 小红军行进方向
+  terrain3d.js                  3D 地形视图（MapLibre）
+  bannerCloth.js bannerLayout.js wovenBanners.js  地名锦旗共享 WebGL 布料层
+src/styles/                    样式单源：global.css 为 @import 清单，按语义分 11 片
+  tokens.css                    :root 设计 token + reset
+  boot.css                      #boot 预置启动屏
+  responsive.css                全局窄屏 @media（1100/900/768/560/480，必须置末）
+src/components/                视图组件（SandboxMap/TimelineBar/EventPanel/EventIndex/
+                               ArmyLegend/FiguresPanel/SubtitleBar/IntroOverlay/
+                               FinaleOverlay/OverlayShell/AtmosphereFx/Terrain3D/
+                               ArmyInsetMap）
+tests/                         node --test 模块测试（banner-cloth/banner-layout/
+                               parallel-playback/route-projection）
 docs/
+  README.md                    文档总览与阅读路径
   history/                     事件全录、战役志、人物志、路线志、战场态势
   spirit/                      精神印记、长征诗词、长征精神
   dev/                         系统架构、设计语言、数据格式规范、i18n 规范
@@ -204,4 +218,4 @@ npm run build
 2. 拖动时间轴到任意日期，路线/事件点/兵力/态势与日期一致；拖到终点不触发重播。
 3. 图例隐藏某军：路线消失、事件标记不可点、镜头不再跟随该军。
 4. 刷新页面：底图/倍速/开关/图例折叠状态保留。
-5. 窄屏（≤768px）：面板不溢出、时间带可拖动。
+5. 窄屏：≤1100px 顶栏不横滑，「更多 ▾」菜单中的语言/底图/3D 地形视图设置完整可见可点（外点与 `Esc` 可关闭）；≤768px 面板不溢出、时间带可拖动。

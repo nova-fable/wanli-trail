@@ -40,8 +40,8 @@ components ─▶ composables ─▶ mock（数据）─┐
 | `src/core/enums/` | UI 枚举（`MARKER_MODE`/`LANG`）字符串字面量单源 | 史实域枚举留在 mock |
 | `src/core/i18n/` | 列式词典引擎（zhCN 基础键源 + en Partial + `t()`） | 不键化史实内容 |
 | `src/utils/` | 无状态纯工具（geo/date/format） | 不持有状态、不读数据仓库、不碰 DOM |
-| `src/map/` | Leaflet 域模块（icons/camera/traveled/arrows/situation） | 不含 Vue 响应式状态 |
-| `src/composables/` | 响应式单例与复用逻辑（`useLayers` 开关 / `useRoutes` 路线几何 / `useArmyStatus` 行军状态 / `usePlayback` 播放引擎 / `usePrefs` 持久化 / `useTimeline` 时间带 / `useMapBase` 底图） | 不直接操作 Leaflet 图层 |
+| `src/map/` | Leaflet 域模块（icons/camera/traveled/arrows/situation/routeLines/routeProjection/parallel/walkerMotion）与地名锦旗（bannerCloth/bannerLayout/wovenBanners）、3D 地形（terrain3d） | 不含 Vue 响应式状态 |
+| `src/composables/` | 响应式单例与复用逻辑（`useLayers` 开关 / `useRoutes` 路线几何 / `useArmyStatus` 行军状态 / `usePlayback` 播放引擎 / `usePrefs` 持久化 / `useTimeline` 时间带 / `useMapBase` 底图 / `useWeather` 天气与季节取数） | 不直接操作 Leaflet 图层 |
 | `src/components/` | 视图组件；`SandboxMap.vue` 只编排地图 | 组件内禁止 `<style>` 块 |
 | `src/styles/` | 样式单源：`global.css` 为 `@import` 清单，按语义分片 | 分片顺序即层叠顺序，不得随意调整 |
 
@@ -157,10 +157,10 @@ components ─▶ composables ─▶ mock（数据）─┐
 `global.css` 只保留 `@import` 清单（仍是 `main.js` 的唯一入口），**导入顺序即层叠顺序**：
 
 ```text
-tokens → base → map → panel-legend → panel-event → timeline → panel-index → intro → finale → responsive
+tokens → boot → base → map → panel-legend → panel-event → timeline → panel-index → intro → finale → responsive
 ```
 
-`responsive.css`（900/768 两个断点）必须置末。设计 token 在 `tokens.css` 的 `:root`，
+`responsive.css`（1100/900/768/560/480 五个断点）必须置末。设计 token 在 `tokens.css` 的 `:root`，
 新增样式先找 token，找不到先补 token 再用。详见 [design.md](design.md)。
 
 ## 持久化（composables/usePrefs.js）

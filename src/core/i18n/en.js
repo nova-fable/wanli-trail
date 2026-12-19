@@ -129,8 +129,9 @@ export default {
   'help.hk.play': 'Play / Pause',
   'help.hk.days': 'Jump 7 days',
   'help.hk.close': 'Close panels',
+  'help.hk.more': 'Spirit · Replay',
   'help.sec':
-    'Drag the map to take over the camera (follow turns off); click map icons, timeline dots or index rows to jump; the legend toggles routes and battlefield layers.',
+    'The More ▾ menu holds ★ Long March Spirit and ↻ Replay; at ≤1100px language, basemap and 3D terrain also fold into it. Drag the map to take over the camera (follow turns off); click map icons, timeline dots or index rows to jump; the legend toggles routes and battlefield layers.',
 
   // ===== Language =====
   'lang.label': 'Language',

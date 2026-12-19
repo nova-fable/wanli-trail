@@ -33,44 +33,54 @@ npm run preview  # 预览构建产物
 - **精神印记**（鱼水情深 · 患难与共）：半条被子、断肠明志、大渡河船工、丰碑、金色鱼钩、七根火柴、一袋干粮、三过草地——8 个故事以金色书签标记在地图对应时间地点，播放经过时弹出提示，点击阅读全文
 - **长征诗词字幕**：特定时段在字幕上方浮现金色诗句——《忆秦娥·娄山关》《七律·长征》《清平乐·六盘山》等
 - **雪山草地氛围**：翻越夹金山等雪山时飘雪落寒、穿越松潘草地时流雾弥漫，以身临其境传达"风雨侵衣骨更硬"
-- **长征精神结语页**：顶栏「★ 长征精神」随时可看；演示播放到将台堡会师后自动呈现——五大长征精神、数说长征（雪山/大河/战斗/牺牲）、毛泽东《七律·长征》全文与"宣言书、宣传队、播种机"论断
+- **长征精神结语页**：顶栏「更多 ▾」→「★ 长征精神」随时可看；演示播放到将台堡会师后自动呈现——五大长征精神、数说长征（雪山/大河/战斗/牺牲）、毛泽东《七律·长征》全文与"宣言书、宣传队、播种机"论断
 - **底图切换**：高德中文政区（默认）/ Esri 世界地形 / OpenStreetMap（部分网络环境不可达），均做仿古羊皮纸化处理
 - **镜头跟随**：播放时以飞行过渡 + 指数平滑跟拍部队推进，跟随视野随倍速自适应（1× 省级 / 2×、4× 逐级拉远）；拖动地图自动解除，顶栏可重新开启
 - **随行军浮现**（默认）：行军中隐藏未抵达的事件图标，只看路线与行走的小红军，走过即浮现；图例「显示设置」可切换为全部常显
-- **连播**：时间轴「⏭ 连播」一键回到 1934 年 10 月，自动播放至大会师并呈现长征精神结语（不逐事件暂停）
+- **连播与重播**：时间轴「⏭ 连播」一键回到 1934 年 10 月，自动播放至大会师并呈现长征精神结语（不逐事件暂停）；顶栏「更多 ▾」→「↻ 重新播放」同样回到 1934 年 10 月重播
+- **更多菜单**：顶栏「更多 ▾」收纳「★ 长征精神」与「↻ 重新播放」；≤1100px 时语言切换、底图切换与 3D 地形也折叠进菜单「视图设置」，菜单外点击或 `Esc` 关闭
 - **江河要津**：湘江、乌江、赤水、金沙江、大渡河等十条大江大河以青蓝双色衬底突出（简化示意走线），可在战场态势中开关
 - **事件总览**：顶栏「事件总览」弹出 57 个事件索引（按部队筛选、已发生着色），点击条目跳转该日期并讲解
 - **偏好记忆**：底图、倍速、讲解/跟随开关、图层显隐、图例折叠状态自动保存（localStorage），刷新不丢
-- **操作指南**：开场页有要点提示；地图右下「?」按钮查看快捷键与交互规则（`Esc` 关闭）
-- **无障碍与窄屏**：时间轴可键盘操作（`←`/`→` 前后七天、`空格` 播放/暂停），列表项均可聚焦；≤768px 自适应布局
+- **操作指南**：开场页有要点提示；地图右下「?」按钮查看快捷键、「更多 ▾」菜单说明与交互规则（`Esc` 关闭）
+- **无障碍与窄屏**：时间轴可键盘操作（`←`/`→` 前后七天、`空格` 播放/暂停），列表项均可聚焦；≤1100px 顶栏不横滑，语言/底图/3D 地形折叠进「更多」菜单；≤768px 面板收窄让位、指北针隐藏、字幕缩号、初始视野按窄屏预留
 - 快捷键：`空格` 播放/暂停，`←`/`→` 前后七天，`Esc` 逐层关闭浮层，开场页 `回车` 开始演示
 
 ## 目录结构
 
 ```
+index.html                    # 唯一前端入口（内含 #boot 预置启动屏）
 src/
-├── data/
-│   ├── armies.js            # 四路红军元信息（名称/配色/史称里程）
-│   ├── routes/              # 各军带日期航点序列（近似考证坐标）
-│   ├── events.js            # 57 个关键事件（含讲解文案/人物/重点标记）
-│   ├── figures.js           # 人物志（22 位关键人物）
-│   ├── situation.js         # 战场态势（根据地/国民党军/日军威胁）
-│   ├── stories.js           # 精神印记（8 个长征故事）
-│   ├── strength.js          # 红军兵力消长锚点
-│   ├── quotes.js            # 长征诗词字幕
-│   └── phases.js            # 阶段字幕
-├── composables/
-│   ├── usePlayback.js       # 播放引擎（时间域 1934-10-01 → 1936-10-31）
-│   ├── useMapBase.js        # 底图配置
-│   └── useLayers.js         # 军队显隐 / 路线预处理 / 实时状态
-├── components/
-│   ├── SandboxMap.vue       # Leaflet 地图（路线动画/标记/镜头）
-│   ├── TimelineBar.vue      # 播放控制 + 时间轴
-│   ├── EventPanel.vue       # 事件讲解侧栏
-│   ├── ArmyLegend.vue       # 部队图例
-│   ├── SubtitleBar.vue      # 阶段字幕
-│   └── IntroOverlay.vue     # 开场页
-└── utils/geo.js             # 日期解析 / 时空插值 / haversine 里程
+├── main.js                   # 应用挂载 + 移除 #boot
+├── App.vue                   # 路由装配层（顶栏/地图/浮层/全局快捷键）
+├── router/index.js           # 极简 hash 路由（intro/sandbox 双页）
+├── core/                     # 跨域基础设施（不依赖业务组件）
+│   ├── constants/            # map/icons/playback/history/colors/storage/ui/banners
+│   ├── enums/index.js        # UI 枚举（MARKER_MODE/LANG）
+│   └── i18n/                 # index.js 引擎 + zhCN.js 基础键源 + en.js Partial
+├── composables/              # usePlayback/useLayers/useRoutes/useArmyStatus/
+│                             # useTimeline/useMapBase/usePrefs/useWeather
+├── utils/                    # geo.js / date.js / format.js + README.md
+├── mock/                     # 史实数据唯一单源（barrel: index.js）
+│   ├── events/               # index.js 装配层 + catalog.js + 四个部队领域文件
+│   ├── situation/            # index.js + zones/blockades/units/japan
+│   ├── routes/               # 四路红军带日期航点序列
+│   └── armies.js figures.js rivers.js stories.js strength.js quotes.js
+│       phases.js weather.js
+├── map/                      # Leaflet 域逻辑 + 地名锦旗/3D 地形域模块
+│   ├── icons.js camera.js traveled.js arrows.js situation.js
+│   ├── routeLines.js routeProjection.js parallel.js walkerMotion.js terrain3d.js
+│   └── bannerCloth.js bannerLayout.js wovenBanners.js
+├── components/               # 视图组件（SandboxMap/TimelineBar/EventPanel/
+│                             # EventIndex/ArmyLegend/FiguresPanel/SubtitleBar/
+│                             # IntroOverlay/FinaleOverlay/OverlayShell/
+│                             # AtmosphereFx/Terrain3D/ArmyInsetMap）
+└── styles/                   # 样式单源：global.css 为 @import 清单，共 11 个分片
+                              # tokens/boot/base/map/panel-legend/panel-event/
+                              # timeline/panel-index/intro/finale/responsive
+tests/                        # node --test 模块测试（banner-cloth/banner-layout/
+                              # parallel-playback/route-projection）
+docs/                         # 项目文档（README + dev/ + history/ + spirit/）
 ```
 
 ## 数据说明

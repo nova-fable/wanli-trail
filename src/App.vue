@@ -313,6 +313,7 @@ onBeforeUnmount(() => {
         <div class="hk-row"><span>{{ t('help.hk.play') }}</span><kbd>Space</kbd></div>
         <div class="hk-row"><span>{{ t('help.hk.days') }}</span><span><kbd>←</kbd> <kbd>→</kbd></span></div>
         <div class="hk-row"><span>{{ t('help.hk.close') }}</span><kbd>Esc</kbd></div>
+        <div class="hk-row"><span>{{ t('help.hk.more') }}</span><kbd>{{ t('pill.more') }}</kbd></div>
         <div class="hk-sec">
           {{ t('help.sec') }}
         </div>
